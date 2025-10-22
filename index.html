@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Sistema de Apostas 'ALPHA'</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="modalNome" class="modal">
+        <div class="modal-content">
+            <h2><i class="fas fa-lock"></i> IDENTIFICAÇÃO DE JOGADOR</h2>
+            <p>Seu progresso será salvo em seu navegador sob este ID.</p>
+            <p>Selecione um ID ou entre com um ID já cadastrado:</p>
+            <input type="text" id="inputNome" placeholder="Digite seu ID/Nickname (Ex: HACKER_1337)" maxlength="15" required>
+            <button id="btnSalvarNome" class="menu-btn active">CONFIRMAR ID / FAZER LOGIN</button>
+            <p style="margin-top: 15px; font-size: 0.8em; color: #ffc107;">* O sistema irá pedir uma senha para cadastrar/logar sua conta.</p>
+        </div>
+    </div>
+    
+    <div class="main-layout">
+        
+        <div class="menu-lateral">
+            <h2><i class="fas fa-terminal"></i> MENU DE SISTEMA</h2>
+            
+            <div class="status-player">
+                <p>JOGADOR:</p>
+                <div class="nome-container">
+                    <p class="data-text" id="nomeJogador">Convidado</p>
+                    <i class="fas fa-edit" id="btnEditarNome" title="Editar ID do Jogador"></i>
+                </div>
+                <p>CRÉDITOS:</p>
+                <p class="data-text" id="saldo">R$ 100.00</p>
+            </div>
+            
+            <div class="separator"></div>
+            
+            <div class="menu-jogos">
+                <p>JOGOS DISPONÍVEIS:</p>
+                <button class="menu-btn active" data-jogo="moeda">CARA OU COROA (x2.0)</button>
+                <button class="menu-btn" data-jogo="dado">JOGO DE DADO (x2.0 - x5.0)</button>
+                <button class="menu-btn" data-jogo="roleta">ROLETA CORES (x2.0 - x10.0)</button>
+                <button class="menu-btn" data-jogo="mina">MINA (MINES - CASH OUT)</button>
+                <button class="menu-btn" data-jogo="crash">CRASH (FOGUETE)</button>
+            </div>
+
+            <div class="separator"></div>
+
+            <button id="btnRecarregar" class="menu-btn-action">RECARREGAR CRÉDITOS</button>
+            <button id="btnSair" class="menu-btn-action sair">SAIR / TROCAR ID</button>
+            
+            <div class="separator"></div>
+            <label for="seletorTema" style="color:var(--cor-secundaria); font-weight: bold;">SELETOR DE TEMA:</label>
+            <select id="seletorTema" style="background-color: var(--cor-painel-fundo); color: var(--cor-primaria); border: 1px solid var(--cor-secundaria); padding: 8px; border-radius: 5px; width: 100%; box-sizing: border-box; font-family: 'Orbitron', sans-serif; margin-bottom: 20px;">
+                <option value="ciano">NEON CIANO (Padrão)</option>
+                <option value="magenta">NEON MAGENTA</option>
+                <option value="gold">NEON DOURADO</option>
+            </select>
+
+            <!-- Observação: os audios existem no projeto, mas o Crash não usa som -->
+            <audio id="somVitoria" src="audio/vitoria.mp3" preload="auto"></audio>
+            <audio id="somDerrota" src="audio/derrota.mp3" preload="auto"></audio>
+        </div>
+
+        <div class="container">
+            <h1>SISTEMA DE APOSTAS 'ALPHA'</h1>
+
+            <div id="resultado-box" class="resultado alerta">
+                <p id="mensagem">Bem-vindo ao Sistema! Selecione um jogo para começar.</p>
+            </div>
+
+            <div class="separator"></div>
+
+            <div class="animacao-box-central">
+                <div id="moedaContainer" class="moeda-box">
+                    <div id="moeda" class="moeda">
+                        <div class="face cara"></div>
+                        <div class="face coroa"></div>
+                    </div>
+                </div>
+                <div id="dadoContainer" class="dado-box" style="display: none;">
+                  <div id="dado" class="dado">
+                    <div class="face front">1</div>
+                    <div class="face back">6</div>
+                    <div class="face right">3</div>
+                    <div class="face left">4</div>
+                    <div class="face top">5</div>
+                    <div class="face bottom">2</div>
+                  </div>
+                </div>
+
+                <div id="roletaContainer" class="roleta-box" style="display: none;">
+                    <div id="roletaPonteiro" class="roleta-ponteiro"></div>
+                    <div id="roletaDisco" class="roleta-disco">
+                        <div id="roletaDivisoes" class="roleta-divisoes"></div>
+                    </div>
+                </div>
+                <div id="minaContainer" class="mina-box" style="display: none;">
+                    <div id="tabuleiroMina" class="mina-grid"></div>
+                </div>
+
+                <!-- NOVO: CONTAINER DO CRASH -->
+                <div id="crashContainer" class="crash-box" style="display: none;">
+                    <div class="crash-top">
+                        <div id="crashMultiplier" class="crash-mult">x1.00</div>
+                        <div id="crashStatus" class="crash-status">PRONTO</div>
+                    </div>
+                    <div class="crash-stage">
+                        <div id="crashRocket" class="crash-rocket">
+                            <div class="rocket-body"></div>
+                            <div class="rocket-fire"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <div class="separator"></div>
+            
+            <div id="conteudoMoeda" class="conteudo-jogo">
+                <h2>APOSTA: CARA OU COROA</h2>
+                <div class="aposta-form">
+                    <label for="valorApostaMoeda">Valor da Aposta:</label>
+                    <input type="number" id="valorApostaMoeda" value="10.00" min="1" step="0.01">
+                    
+                    <label for="palpiteMoeda">Seu Palpite (x2.0):</label>
+                    <select id="palpiteMoeda">
+                        <option value="cara">ALPHA (CARA)</option>
+                        <option value="coroa">BETA (COROA)</option>
+                    </select>
+                    
+                    <button id="btnApostarMoeda">APOSTAR AGORA</button>
+                </div>
+            </div>
+
+            <div id="conteudoDado" class="conteudo-jogo" style="display: none;">
+                <h2>APOSTA: JOGO DE DADO</h2>
+                <div class="aposta-form">
+                    <label for="valorApostaDado">Valor da Aposta:</label>
+                    <input type="number" id="valorApostaDado" value="10.00" min="1" step="0.01">
+                    
+                    <label for="palpiteDado">Seu Palpite (Odds: <span id="oddsDisplay">x2.0</span>):</label>
+                    <select id="palpiteDado">
+                        <option value="par" data-odd="2.0">PAR (x2.0)</option>
+                        <option value="impar" data-odd="2.0">ÍMPAR (x2.0)</option>
+                        <option value="1" data-odd="5.0">NÚMERO 1 (x5.0)</option>
+                        <option value="6" data-odd="5.0">NÚMERO 6 (x5.0)</option>
+                    </select>
+                    
+                    <button id="btnApostarDado">LANÇAR DADO</button>
+                </div>
+            </div>
+
+            <div id="conteudoRoleta" class="conteudo-jogo" style="display: none;">
+                <h2>APOSTA: ROLETA DE CORES</h2>
+                <div class="aposta-form">
+                    <label for="valorApostaRoleta">Valor da Aposta:</label>
+                    <input type="number" id="valorApostaRoleta" value="10.00" min="1" step="0.01">
+                    
+                    <label for="palpiteRoleta">Sua Cor (Odds: <span id="oddsDisplayRoleta">x2.0</span>):</label>
+                    <select id="palpiteRoleta">
+                        <option value="vermelho" data-odd="2.0" class="red-option">VERMELHO (x2.0)</option>
+                        <option value="preto" data-odd="2.0" class="black-option">PRETO (x2.0)</option>
+                        <option value="azul" data-odd="6.0" class="blue-option">AZUL (x6.0)</option>
+                        <option value="branco" data-odd="10.0" class="white-option">BRANCO (x10.0 - MEGA)</option>
+                    </select>
+                    
+                    <button id="btnApostarRoleta">GIRAR ROLETA</button>
+                </div>
+            </div>
+
+            <div id="conteudoMina" class="conteudo-jogo" style="display: none;">
+                <h2>APOSTA: MINA (MINES)</h2>
+                
+                <div class="aposta-form mina-form">
+                    <label for="valorApostaMina">Valor da Aposta:</label>
+                    <input type="number" id="valorApostaMina" value="5.00" min="1" step="0.01">
+                    
+                    <label for="numMinas">Número de Minas (1 a 24):</label>
+                    <input type="number" id="numMinas" value="3" min="1" max="24" step="1">
+                    
+                    <button id="btnIniciarMina">INICIAR JOGO</button>
+                    
+                    <div class="mina-status-box hidden">
+                        <p>Próximo Multiplicador: <span id="proxMultiplicador">x1.00</span></p>
+                        <p>Seu Ganho Atual: <span id="ganhoAtual">R$ 0,00</span></p>
+                        <button id="btnCashout" disabled>SAIR (CASHOUT)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NOVO: CONTEÚDO CRASH -->
+            <div id="conteudoCrash" class="conteudo-jogo" style="display: none;">
+                <h2>APOSTA: CRASH (FOGUETE)</h2>
+                <div class="aposta-form crash-form">
+                    <label for="valorApostaCrash">Valor da Aposta:</label>
+                    <input type="number" id="valorApostaCrash" value="5.00" min="1" step="0.01">
+
+                    <label for="autoStopCrash">Auto Stop (x) — deixe 0 para desativar:</label>
+                    <input type="number" id="autoStopCrash" value="0" min="0" step="0.01" placeholder="Ex: 1.3">
+
+                    <button id="btnStartCrash">LANÇAR FOGUETE</button>
+                    <button id="btnCashoutCrash" disabled>SAIR (CASHOUT)</button>
+                    <p style="font-size:0.9em; margin-top:10px; color:#ddd;">Observação: Multiplicador visual sobe até x20 (altura). Crash pode ocorrer antes. Chances de crash &lt; 20x = 80%.</p>
+                </div>
+            </div>
+
+        </div>
+        
+        <div class="ranking-panel">
+            <div class="historico-box">
+                <h2><i class="fas fa-history"></i> Histórico Recente</h2>
+                <div id="historicoList"></div>
+            </div>
+            
+            <div class="separator"></div>
+
+            <div class="ranking-header">
+                <h2><i class="fas fa-trophy"></i> Ranking Simulado</h2>
+                <div id="rankingList"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
